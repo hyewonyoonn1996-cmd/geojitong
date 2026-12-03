@@ -255,13 +255,24 @@
   .auto-budget-note{display:block; font-size:10.5px; font-weight:700; color:var(--pink-ink); margin:0 0 6px}
   .money-input.is-auto{background:var(--cream-2); color:var(--ink-soft)}
   .cat-budget{margin-top:12px; padding-top:12px; border-top:1px dashed var(--line)}
-  .cat-budget-head{display:flex; flex-direction:column; align-items:flex-start; gap:4px}
+  .cat-budget-head{display:flex; flex-direction:column; align-items:stretch; gap:5px}
   .cat-budget-title{
     border:none; background:none; padding:0; cursor:pointer; font-family:inherit;
-    font-size:12.5px; font-weight:800; letter-spacing:-0.01em; color:var(--ink);
-    display:inline-flex; align-items:center; gap:5px;
+    color:var(--ink); display:flex; align-items:center; gap:8px; width:100%; min-width:0; text-align:left;
   }
-  .cat-budget-title .cb-caret{font-size:9px; color:var(--muted); transition:transform .18s ease}
+  .cb-title-text{flex:0 1 auto; min-width:0; font-size:12.5px; font-weight:800; letter-spacing:-0.01em;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .cb-pill{
+    flex:0 0 auto; margin-left:auto;
+    display:inline-flex; align-items:center; gap:4px;
+    font-size:10.5px; font-weight:800; letter-spacing:-0.02em; color:var(--pink-ink);
+    background:var(--pink); border-radius:999px; padding:5px 10px 5px 11px;
+    box-shadow:0 2px 6px -3px rgba(93,74,52,.35);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .cat-budget-title:hover .cb-pill{box-shadow:0 4px 11px -4px rgba(93,74,52,.45)}
+  .cat-budget-title:active .cb-pill{transform:scale(.96)}
+  .cb-pill .cb-caret{font-size:9px; line-height:1; transition:transform .18s ease}
   .cat-budget.is-open .cb-caret{transform:rotate(180deg)}
   .cat-budget-sum{font-size:11px; font-weight:800; color:var(--pink-ink); font-variant-numeric:tabular-nums}
   .cat-budget-body{margin-top:9px}
@@ -763,10 +774,13 @@
           </div>
           <div class="cat-budget" id="catBudgetBox">
             <div class="cat-budget-head">
-              <button type="button" class="cat-budget-title" id="catBudgetToggle" aria-expanded="true" aria-controls="catBudgetBody">📊 카테고리별 예산 설정 <span class="cb-caret" aria-hidden="true">▾</span></button>
+              <button type="button" class="cat-budget-title" id="catBudgetToggle" aria-expanded="false" aria-controls="catBudgetBody">
+                <span class="cb-title-text">📊 카테고리별 예산 설정</span>
+                <span class="cb-pill"><span id="catBudgetPillLabel">펼치기</span> <span class="cb-caret" aria-hidden="true">▾</span></span>
+              </button>
               <span class="cat-budget-sum" id="catBudgetSum">카테고리 예산 합계: 0원</span>
             </div>
-            <div class="cat-budget-body" id="catBudgetBody">
+            <div class="cat-budget-body" id="catBudgetBody" hidden>
               <div class="cat-budget-rows" id="catBudgetRows"></div>
               <div class="cat-budget-acts">
                 <button type="button" class="btn btn-soft" id="catBudgetCopyBtn">지난달 예산 복사</button>
@@ -1043,7 +1057,7 @@
       </div>
 
       <div class="card">
-        <div class="section-head"><h2>ℹ️ 거지통 가계부</h2><span class="head-sub" id="appVersion">v1.2</span></div>
+        <div class="section-head"><h2>ℹ️ 거지통 가계부</h2><span class="head-sub" id="appVersion">v1.2.1</span></div>
         <div class="setting-list">
           <div class="setting-row"><span>저장 위치</span><b id="infoWhere">이 브라우저 localStorage</b></div>
           <div class="setting-row"><span>외부 전송</span><b id="infoCloud">없음</b></div>
@@ -1715,15 +1729,17 @@
   }
 
   /* ================= 카테고리별 예산 입력 ================= */
-  var catBudgetOpen = null; // null이면 달 상태로 기본값을 정해요
+  var catBudgetOpen = false; // 기본은 접힘 — 처음 열어도 화면이 깔끔해요
   function setCatBudgetOpen(open) {
     var body = el("catBudgetBody");
     var box = el("catBudgetBox");
     var btn = el("catBudgetToggle");
+    var label = el("catBudgetPillLabel");
     if (!body) return;
     body.hidden = !open;
     if (box) box.classList.toggle("is-open", !!open);
     if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (label) label.textContent = open ? "접기" : "펼치기";
   }
   function updateCatBudgetSum() {
     var box = el("catBudgetRows");
@@ -1755,7 +1771,7 @@
         : '<p class="cat-budget-empty">먼저 지출 카테고리를 만들어 주세요.</p>';
     }
     updateCatBudgetSum();
-    setCatBudgetOpen(catBudgetOpen !== false);
+    setCatBudgetOpen(catBudgetOpen === true);
   }
   function saveCatBudgets(quiet) {
     var box = el("catBudgetRows");
