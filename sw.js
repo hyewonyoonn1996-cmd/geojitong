@@ -2,7 +2,7 @@
    - 화면(index.html)과 매니페스트는 네트워크 우선 → 새 버전이 바로 반영됩니다.
    - 아이콘 같은 정적 파일은 캐시 우선 → 오프라인에서도 앱이 열립니다.
    - GitHub API(api.github.com)는 다른 출처이므로 건드리지 않습니다. */
-const CACHE = "geojitong-book-v4";
+const CACHE = "geojitong-book-v5";
 const CORE = [
   "./",
   "./index.html",

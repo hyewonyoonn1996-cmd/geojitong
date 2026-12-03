@@ -244,6 +244,43 @@
   .cat-bar > span{display:block; height:100%; border-radius:999px; background:var(--bar,#6FA65B); transition:width .45s ease}
   .cat-pct{font-size:10.5px; color:var(--muted); text-align:right; font-weight:700; font-variant-numeric:tabular-nums}
 
+  .cat-row .cat-name{flex:0 1 auto; overflow:hidden; text-overflow:ellipsis}
+  .cat-row.has-budget .cat-amt{font-size:11.5px}
+  .cat-row .cb-slash{font-weight:700; color:var(--muted)}
+  .cat-row.is-over .cat-amt, .cat-row.is-over .cat-pct{color:var(--red-ink)}
+  .cat-row.is-over .cat-bar > span{background:linear-gradient(90deg,#E89383,#D8695F)}
+  .cat-over{font-size:10.5px; font-weight:800; color:var(--red-ink); margin-top:4px; font-variant-numeric:tabular-nums}
+
+  /* ---------- 카테고리별 예산 ---------- */
+  .auto-budget-note{display:block; font-size:10.5px; font-weight:700; color:var(--pink-ink); margin:0 0 6px}
+  .money-input.is-auto{background:var(--cream-2); color:var(--ink-soft)}
+  .cat-budget{margin-top:12px; padding-top:12px; border-top:1px dashed var(--line)}
+  .cat-budget-head{display:flex; flex-direction:column; align-items:flex-start; gap:4px}
+  .cat-budget-title{
+    border:none; background:none; padding:0; cursor:pointer; font-family:inherit;
+    font-size:12.5px; font-weight:800; letter-spacing:-0.01em; color:var(--ink);
+    display:inline-flex; align-items:center; gap:5px;
+  }
+  .cat-budget-title .cb-caret{font-size:9px; color:var(--muted); transition:transform .18s ease}
+  .cat-budget.is-open .cb-caret{transform:rotate(180deg)}
+  .cat-budget-sum{font-size:11px; font-weight:800; color:var(--pink-ink); font-variant-numeric:tabular-nums}
+  .cat-budget-body{margin-top:9px}
+  .cat-budget-rows{display:flex; flex-direction:column; gap:6px}
+  .cat-budget-row{display:flex; align-items:center; gap:8px; min-width:0}
+  .cat-budget-name{flex:1 1 auto; min-width:0; font-size:11.5px; font-weight:700; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .cat-budget-input{
+    flex:0 0 128px; width:128px; min-width:0;
+    border:1.5px solid var(--line); background:var(--cream-3); border-radius:11px; padding:8px 10px;
+    font-family:inherit; font-size:12.5px; font-weight:800; color:var(--ink);
+    text-align:right; font-variant-numeric:tabular-nums;
+  }
+  .cat-budget-input::placeholder{font-weight:600; color:#BCB2A4}
+  .cat-budget-input:focus{outline:none; border-color:#EFC3CE; background:#fff; box-shadow:0 0 0 3px rgba(228,137,159,.12)}
+  .cat-budget-acts{display:flex; gap:7px; margin-top:10px}
+  .cat-budget-acts .btn{flex:1 1 0; padding:10px 8px; font-size:12px; border-radius:12px}
+  .cat-budget-note{font-size:10.5px; color:var(--muted); line-height:1.6; margin-top:8px; word-break:keep-all}
+  .cat-budget-empty{font-size:11px; color:var(--muted)}
+
   /* ---------- summary mini stats ---------- */
   .mini-stats{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px}
   .mini-stats > div{background:var(--cream-3); border:1px solid #F5ECDB; border-radius:13px; padding:9px 10px; min-width:0}
@@ -719,9 +756,24 @@
         <div class="over-alert" id="overAlert" hidden>⚠️ 예산을 <b id="overAlertAmount">0원</b> 넘었어요. 남은 날 지출을 잠시 살펴볼까요?</div>
         <div class="budget-edit">
           <label for="budgetInput">월 예산 설정</label>
+          <span class="auto-budget-note" id="autoBudgetNote" hidden>📊 카테고리 예산 합계로 자동 계산 중</span>
           <div class="budget-input-row">
             <input id="budgetInput" class="money-input" inputmode="numeric" placeholder="예: 1,500,000" />
             <button type="button" class="btn btn-soft" id="budgetSaveBtn">저장</button>
+          </div>
+          <div class="cat-budget" id="catBudgetBox">
+            <div class="cat-budget-head">
+              <button type="button" class="cat-budget-title" id="catBudgetToggle" aria-expanded="true" aria-controls="catBudgetBody">📊 카테고리별 예산 설정 <span class="cb-caret" aria-hidden="true">▾</span></button>
+              <span class="cat-budget-sum" id="catBudgetSum">카테고리 예산 합계: 0원</span>
+            </div>
+            <div class="cat-budget-body" id="catBudgetBody">
+              <div class="cat-budget-rows" id="catBudgetRows"></div>
+              <div class="cat-budget-acts">
+                <button type="button" class="btn btn-soft" id="catBudgetCopyBtn">지난달 예산 복사</button>
+                <button type="button" class="btn btn-primary" id="catBudgetSaveBtn">예산 저장</button>
+              </div>
+              <p class="cat-budget-note">카테고리 예산을 넣으면 이 달 총 예산이 합계로 자동 계산돼요. 모두 비우고 저장하면 위 ‘월 예산 설정’에 직접 넣은 금액을 써요.</p>
+            </div>
           </div>
         </div>
         <p style="margin-top:10px"><button type="button" class="link-btn" id="sampleFromHome" hidden>예시 데이터로 먼저 둘러보기</button></p>
@@ -991,7 +1043,7 @@
       </div>
 
       <div class="card">
-        <div class="section-head"><h2>ℹ️ 거지통 가계부</h2><span class="head-sub" id="appVersion">v1.0</span></div>
+        <div class="section-head"><h2>ℹ️ 거지통 가계부</h2><span class="head-sub" id="appVersion">v1.2</span></div>
         <div class="setting-list">
           <div class="setting-row"><span>저장 위치</span><b id="infoWhere">이 브라우저 localStorage</b></div>
           <div class="setting-row"><span>외부 전송</span><b id="infoCloud">없음</b></div>
@@ -1284,6 +1336,7 @@
     return {
       v: 1,
       budgets: {},
+      catBudgets: {},
       expenseCats: cloneCats(DEFAULT_EXPENSE_CATS),
       incomeCats: cloneCats(DEFAULT_INCOME_CATS),
       fixedCats: cloneCats(DEFAULT_FIXED_CATS),
@@ -1303,6 +1356,21 @@
         Object.keys(raw.budgets).forEach(function (k) {
           var v = Number(raw.budgets[k]);
           if (/^\d{4}-\d{2}$/.test(k) && v >= 0) s.budgets[k] = Math.round(v);
+        });
+      }
+      // 카테고리별 예산: { "2026-12": { "식비": 400000 } } 형태만 안전하게 받아요.
+      if (raw.catBudgets && typeof raw.catBudgets === "object") {
+        Object.keys(raw.catBudgets).forEach(function (k) {
+          if (!/^\d{4}-\d{2}$/.test(k)) return;
+          var row = raw.catBudgets[k];
+          if (!row || typeof row !== "object" || Array.isArray(row)) return;
+          var clean = {};
+          Object.keys(row).forEach(function (cid) {
+            var v = Number(row[cid]);
+            var name = String(cid).slice(0, 20);
+            if (name && v > 0) clean[name] = Math.round(v);
+          });
+          if (Object.keys(clean).length) s.catBudgets[k] = clean;
         });
       }
       // 구버전 데이터(카테고리 필드 없음)는 기본 카테고리로 안전하게 채웁니다.
@@ -1475,12 +1543,41 @@
   function entriesOfMonth(m) {
     return state.entries.filter(function (e) { return dateToCycleMonth(e.date) === m; });
   }
+  /* ================= 카테고리별 예산 ================= */
+  function catBudgetMap(m) {
+    var raw = (state.catBudgets && state.catBudgets[m]) || null;
+    var out = {};
+    if (!raw || typeof raw !== "object") return out;
+    var ids = {};
+    (state.expenseCats || []).forEach(function (c) { ids[c.id] = 1; });
+    Object.keys(raw).forEach(function (k) {
+      if (!ids[k]) return; // 지워진 카테고리의 예산은 합계에서 빼요
+      var v = Number(raw[k]);
+      if (v > 0) out[k] = Math.round(v);
+    });
+    return out;
+  }
+  function catBudgetSum(m) {
+    var map = catBudgetMap(m), total = 0;
+    Object.keys(map).forEach(function (k) { total += map[k]; });
+    return total;
+  }
+  // 카테고리 예산 합계가 있으면 그 달 총 예산은 합계, 없으면 기존 직접 입력값.
+  function monthBudget(m) {
+    var cs = catBudgetSum(m);
+    return { sum: cs, total: cs > 0 ? cs : (Number(state.budgets[m]) || 0), auto: cs > 0 };
+  }
+
   function monthStats(m) {
     var list = entriesOfMonth(m);
     var expense = sum(list.filter(function (e) { return e.type !== "income"; }), function (e) { return e.amount; });
     var income = sum(list.filter(function (e) { return e.type === "income"; }), function (e) { return e.amount; });
-    var budget = Number(state.budgets[m]) || 0;
-    return { list: list, expense: expense, income: income, budget: budget, remaining: budget - expense };
+    var bm = monthBudget(m);
+    return {
+      list: list, expense: expense, income: income,
+      budget: bm.total, catSum: bm.sum, catMap: catBudgetMap(m), autoBudget: bm.auto,
+      remaining: bm.total - expense
+    };
   }
 
   function renderSummary() {
@@ -1491,6 +1588,7 @@
     var over = st.budget > 0 && st.expense > st.budget;
     var overAmount = Math.max(0, st.expense - st.budget);
     var pct = st.budget > 0 ? Math.round((st.expense / st.budget) * 100) : 0;
+    var autoPrefix = st.autoBudget ? "카테고리 예산 합계 기준 · " : "";
 
     el("heroLabel").textContent = (isCur ? "이번 달 " : mLabel + " ") + (over ? "초과분" : "남은 예산");
 
@@ -1504,12 +1602,12 @@
       heroAmount.textContent = won(overAmount);
       heroAmount.classList.add("is-over");
       heroAmount.classList.remove("is-empty");
-      el("heroSub").textContent = "예산 " + won(st.budget) + "보다 " + (pct - 100) + "% 더 썼어요.";
+      el("heroSub").textContent = autoPrefix + "예산 " + won(st.budget) + "보다 " + (pct - 100) + "% 더 썼어요.";
     } else {
       heroAmount.textContent = won(st.remaining);
       heroAmount.classList.remove("is-over");
       heroAmount.classList.remove("is-empty");
-      el("heroSub").textContent = "예산의 " + pct + "%를 썼어요 · " + won(st.expense) + " 사용";
+      el("heroSub").textContent = autoPrefix + "예산의 " + pct + "%를 썼어요 · " + won(st.expense) + " 사용";
     }
 
     var bar = el("budgetBar");
@@ -1525,12 +1623,22 @@
     el("overAlert").hidden = !over;
     el("overAlertAmount").textContent = won(overAmount);
 
-    if (document.activeElement !== el("budgetInput")) {
-      el("budgetInput").value = st.budget > 0 ? nf.format(st.budget) : "";
+    var autoNote = el("autoBudgetNote");
+    if (autoNote) autoNote.hidden = !st.autoBudget;
+    var bIn = el("budgetInput");
+    if (bIn) {
+      bIn.readOnly = !!st.autoBudget;
+      bIn.classList.toggle("is-auto", !!st.autoBudget);
+      if (document.activeElement !== bIn) {
+        bIn.value = st.budget > 0 ? nf.format(st.budget) : "";
+      }
     }
+    var bSave = el("budgetSaveBtn");
+    if (bSave) bSave.hidden = !!st.autoBudget;
 
     el("catTotal").textContent = won(st.expense);
     renderCatList(st);
+    renderCatBudgetPanel(st);
 
     var fixedTotal = sum(state.fixed, function (f) { return f.amount; });
     var loanTotal = sum(state.loans, function (l) { return (Number(l.principal) || 0) + (Number(l.interest) || 0); });
@@ -1555,23 +1663,48 @@
       var id = e.category || "기타";
       if (!known[id]) { known[id] = 1; cats.push(fallbackCat(id)); }
     });
+    var bmap = st.catMap || catBudgetMap(cursor);
     var totals = cats.map(function (c) {
       var total = sum(st.list.filter(function (e) { return e.type !== "income" && e.category === c.id; }), function (e) { return e.amount; });
-      return { cat: c, total: total };
+      return { cat: c, total: total, budget: Number(bmap[c.id]) || 0 };
     });
-    var shown = totals.filter(function (t) { return t.total > 0; });
-    shown.sort(function (a, b) { return b.total - a.total; });
-    var max = shown.length ? shown[0].total : 0;
+    // 예산이 잡힌 카테고리는 지출이 0원이어도 목록에 보여 줍니다.
+    var shown = totals.filter(function (t) { return t.total > 0 || t.budget > 0; });
+    shown.sort(function (a, b) {
+      if (!!a.budget !== !!b.budget) return a.budget ? -1 : 1;
+      if (a.budget && b.budget) {
+        var ra = a.total / a.budget, rb = b.total / b.budget;
+        if (ra !== rb) return rb - ra;
+      }
+      return b.total - a.total;
+    });
+    var max = 0;
+    shown.forEach(function (t) { if (!t.budget && t.total > max) max = t.total; });
     var list = el("catList");
     if (!shown.length) {
       list.innerHTML = '<li class="empty"><span class="emo">🍽️</span><p>' + (st.budget > 0 ? "이 달에는 아직 지출이 없어요." : "지출을 기록하면 카테고리별로 보여 드려요.") + "</p></li>";
       return;
     }
     list.innerHTML = shown.map(function (t) {
+      var ico = '<span class="cat-ico" style="--bg:' + t.cat.bg + ';--fg:' + t.cat.fg + '">' + t.cat.emoji + "</span>";
+      if (t.budget > 0) {
+        // 예산이 있으면 사용액 / 예산 · 진행률로 보여 주고, 넘으면 빨갛게 알려 줘요.
+        var bpct = Math.round((t.total / t.budget) * 100);
+        var bw = t.total > 0 ? Math.max(2, Math.min(100, bpct)) : 0;
+        var isOver = t.total > t.budget;
+        return '<li class="cat-row has-budget' + (isOver ? " is-over" : "") + '">' + ico +
+          '<div class="cat-body">' +
+            '<div class="cat-top"><span class="cat-name">' + esc(t.cat.id) + '</span>' +
+              '<b class="cat-amt">' + won(t.total) + '<span class="cb-slash"> / ' + won(t.budget) + "</span></b></div>" +
+            '<div class="cat-bar"><span style="width:' + bw + "%;--bar:" + t.cat.bar + '"></span></div>' +
+            (isOver ? '<div class="cat-over">초과 ' + won(t.total - t.budget) + "</div>" : "") +
+          "</div>" +
+          '<span class="cat-pct">' + bpct + "%</span>" +
+        "</li>";
+      }
       var pct = st.expense > 0 ? Math.round((t.total / st.expense) * 100) : 0;
       var w = max > 0 ? Math.max(2, Math.round((t.total / max) * 100)) : 0;
-      return '<li class="cat-row">' +
-        '<span class="cat-ico" style="--bg:' + t.cat.bg + ';--fg:' + t.cat.fg + '">' + t.cat.emoji + "</span>" +
+      return '<li class="cat-row">' + ico +
         '<div class="cat-body">' +
           '<div class="cat-top"><span class="cat-name">' + esc(t.cat.id) + '</span><b class="cat-amt">' + won(t.total) + "</b></div>" +
           '<div class="cat-bar"><span style="width:' + w + "%;--bar:" + t.cat.bar + '"></span></div>' +
@@ -1579,6 +1712,90 @@
         '<span class="cat-pct">' + pct + "%</span>" +
       "</li>";
     }).join("");
+  }
+
+  /* ================= 카테고리별 예산 입력 ================= */
+  var catBudgetOpen = null; // null이면 달 상태로 기본값을 정해요
+  function setCatBudgetOpen(open) {
+    var body = el("catBudgetBody");
+    var box = el("catBudgetBox");
+    var btn = el("catBudgetToggle");
+    if (!body) return;
+    body.hidden = !open;
+    if (box) box.classList.toggle("is-open", !!open);
+    if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  function updateCatBudgetSum() {
+    var box = el("catBudgetRows");
+    var out = el("catBudgetSum");
+    if (!box || !out) return 0;
+    var inputs = box.querySelectorAll("[data-catbudget]");
+    var total = 0;
+    for (var i = 0; i < inputs.length; i++) total += digitsOf(inputs[i].value);
+    out.textContent = "카테고리 예산 합계: " + won(total);
+    return total;
+  }
+  function renderCatBudgetPanel(st) {
+    st = st || monthStats(cursor);
+    var box = el("catBudgetRows");
+    if (!box) return;
+    var map = st.catMap || catBudgetMap(cursor);
+    var cats = state.expenseCats || [];
+    var editing = document.activeElement && box.contains(document.activeElement);
+    if (!editing) {
+      box.innerHTML = cats.length
+        ? cats.map(function (c) {
+            var v = Number(map[c.id]) || 0;
+            return '<label class="cat-budget-row">' +
+              '<span class="cat-budget-name">' + c.emoji + " " + esc(c.id) + "</span>" +
+              '<input type="text" class="cat-budget-input" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="' + esc(c.id) + ' 예산"' +
+                ' data-catbudget="' + esc(c.id) + '" value="' + (v > 0 ? nf.format(v) : "") + '" />' +
+            "</label>";
+          }).join("")
+        : '<p class="cat-budget-empty">먼저 지출 카테고리를 만들어 주세요.</p>';
+    }
+    updateCatBudgetSum();
+    setCatBudgetOpen(catBudgetOpen !== false);
+  }
+  function saveCatBudgets(quiet) {
+    var box = el("catBudgetRows");
+    if (!box) return;
+    var inputs = box.querySelectorAll("[data-catbudget]");
+    var next = {};
+    for (var i = 0; i < inputs.length; i++) {
+      var id = inputs[i].getAttribute("data-catbudget");
+      var v = digitsOf(inputs[i].value);
+      if (v > 0) next[id] = v;
+    }
+    if (!state.catBudgets || typeof state.catBudgets !== "object") state.catBudgets = {};
+    if (Object.keys(next).length) state.catBudgets[cursor] = next;
+    else delete state.catBudgets[cursor];
+    save();
+    renderSummary();
+    if (!quiet) {
+      var total = catBudgetSum(cursor);
+      toast(total > 0 ? "카테고리 예산 합계 " + won(total) + "으로 저장했어요" : "카테고리 예산을 비웠어요");
+    }
+  }
+  function copyLastCatBudgets() {
+    var prev = shiftMonth(cursor, -1);
+    var map = catBudgetMap(prev);
+    var keys = Object.keys(map);
+    if (!keys.length) {
+      toast(monthTitle(prev) + "에 저장해 둔 카테고리 예산이 없어요.");
+      return;
+    }
+    var box = el("catBudgetRows");
+    if (!box) return;
+    catBudgetOpen = true;
+    setCatBudgetOpen(true);
+    var inputs = box.querySelectorAll("[data-catbudget]");
+    for (var i = 0; i < inputs.length; i++) {
+      var id = inputs[i].getAttribute("data-catbudget");
+      inputs[i].value = map[id] ? nf.format(map[id]) : "";
+    }
+    saveCatBudgets(true);
+    toast(monthTitle(prev) + " 카테고리 예산을 복사했어요.");
   }
 
   function renderTrend() {
@@ -1981,6 +2198,11 @@
       if (catMgrType === "income") state.incomeCats = next;
       else if (catMgrType === "fixed") state.fixedCats = next;
       else state.expenseCats = next;
+      if (catMgrType !== "income" && state.catBudgets) {
+        Object.keys(state.catBudgets).forEach(function (m) {
+          if (state.catBudgets[m] && typeof state.catBudgets[m] === "object") delete state.catBudgets[m][target.id];
+        });
+      }
       if (formType === catMgrType && formCategory === target.id) formCategory = next[0].id;
       save();
       renderCatManager();
@@ -2148,6 +2370,10 @@
 
   // 예산 저장
   function saveBudget() {
+    if (catBudgetSum(cursor) > 0) {
+      toast("카테고리 예산 합계로 자동 계산 중이에요. 카테고리 예산을 모두 비우면 직접 넣을 수 있어요.");
+      return;
+    }
     var v = digitsOf(el("budgetInput").value);
     if (v > 0) state.budgets[cursor] = v;
     else delete state.budgets[cursor];
@@ -2159,6 +2385,32 @@
   el("budgetInput").addEventListener("keydown", function (e) {
     if (e.key === "Enter") { e.preventDefault(); saveBudget(); }
   });
+
+  // 카테고리별 예산 입력 · 저장
+  if (el("catBudgetToggle")) {
+    el("catBudgetToggle").addEventListener("click", function () {
+      catBudgetOpen = el("catBudgetBody").hidden;
+      setCatBudgetOpen(catBudgetOpen);
+    });
+  }
+  if (el("catBudgetSaveBtn")) el("catBudgetSaveBtn").addEventListener("click", function () { saveCatBudgets(false); });
+  if (el("catBudgetCopyBtn")) el("catBudgetCopyBtn").addEventListener("click", copyLastCatBudgets);
+  if (el("catBudgetRows")) {
+    el("catBudgetRows").addEventListener("input", function (e) {
+      var inp = e.target;
+      if (!inp || !inp.getAttribute || !inp.getAttribute("data-catbudget")) return;
+      var d = String(inp.value).replace(/[^0-9]/g, "");
+      inp.value = d ? nf.format(Number(d)) : "";
+      updateCatBudgetSum();
+    });
+    el("catBudgetRows").addEventListener("keydown", function (e) {
+      if (e.key !== "Enter") return;
+      var inp = e.target;
+      if (!inp || !inp.getAttribute || !inp.getAttribute("data-catbudget")) return;
+      e.preventDefault();
+      saveCatBudgets(false);
+    });
+  }
 
   // 구분 · 카테고리
   $$("#entryForm .seg-btn").forEach(function (b) {
@@ -2507,7 +2759,7 @@
       try { parsed = JSON.parse(String(reader.result)); }
       catch (e) { toast("JSON 파일을 읽을 수 없어요."); return; }
       var data = parsed && parsed.data ? parsed.data : parsed;
-      if (!data || typeof data !== "object" || (!Array.isArray(data.entries) && !data.budgets)) {
+      if (!data || typeof data !== "object" || (!Array.isArray(data.entries) && !data.budgets && !data.catBudgets)) {
         toast("거지통 가계부 백업 파일이 아닌 것 같아요.");
         return;
       }
@@ -2768,6 +3020,7 @@
       updatedAt: Number(state.meta.updatedAt) || Date.now(),
       data: {
         budgets: state.budgets,
+        catBudgets: state.catBudgets,
         expenseCats: state.expenseCats,
         incomeCats: state.incomeCats,
         entries: state.entries,
@@ -2785,6 +3038,8 @@
     var keepPrefs = state.prefs;
     var merged = normalize({
       budgets: d.budgets || {},
+      // 예전 버전이 올린 클라우드 장부에는 catBudgets가 없어요. 그럴 때는 이 기기 값을 지키고 다음 저장 때 함께 올립니다.
+      catBudgets: (d.catBudgets && typeof d.catBudgets === "object") ? d.catBudgets : state.catBudgets,
       expenseCats: d.expenseCats,
       incomeCats: d.incomeCats,
       entries: d.entries || [],
